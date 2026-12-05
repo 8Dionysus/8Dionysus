@@ -44,6 +44,7 @@
 - [8DION-D-0034 - Treat the Conventional AGENTS Validator as Inventory](../8DION-D-0034-treat-conventional-agents-validator-as-inventory.md) (`docs/decisions/8DION-D-0034-treat-conventional-agents-validator-as-inventory.md`)
 - [8DION-D-0035 - Distinguish Historical Retirement in the Corpus Audit](../8DION-D-0035-distinguish-historical-retirement-in-corpus-audit.md) (`docs/decisions/8DION-D-0035-distinguish-historical-retirement-in-corpus-audit.md`)
 - [8DION-D-0036 - Retire Unused Profile Outputs and Producer](../8DION-D-0036-retire-unused-profile-outputs.md) (`docs/decisions/8DION-D-0036-retire-unused-profile-outputs.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## abyss-machine
 
@@ -202,6 +203,7 @@
 ## Tree-of-Sophia
 
 - [8DION-D-0026 - Project the Tree of Sophia Runtime Wrapper Without Default Registration](../8DION-D-0026-project-tos-runtime-wrapper-without-default-registration.md) (`docs/decisions/8DION-D-0026-project-tos-runtime-wrapper-without-default-registration.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## workspace checkouts
 

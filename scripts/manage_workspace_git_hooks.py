@@ -5,6 +5,9 @@ Git keeps active hooks inside each checkout's private Git directory, so these
 files cannot be projected like ordinary shared-root install surfaces. This
 helper makes that local state source-owned, checkable, and safely reinstallable
 from 8Dionysus templates.
+
+Checkouts listed in ``config/git_hooks/install_scope.json`` are outside the
+managed scope: the helper neither writes, removes, nor checks hooks there.
 """
 from __future__ import annotations
 
@@ -28,6 +31,8 @@ HOOK_TEMPLATES: tuple[tuple[str, str], ...] = (
     ("pre-push", "pre-push.sh"),
     ("post-commit", "post-commit.sh"),
 )
+INSTALL_SCOPE_NAME = "install_scope.json"
+INSTALL_SCOPE_SCHEMA = "aoa-workspace-git-hooks-install-scope-v1"
 
 
 @dataclass(frozen=True)
@@ -35,6 +40,16 @@ class HookPlan:
     hook_name: str
     template_path: Path
     rendered_text: str
+
+
+@dataclass(frozen=True)
+class RepoExclusion:
+    repo: str
+    reason: str
+    decision: str
+
+    def to_summary(self) -> dict[str, str]:
+        return {"repo": self.repo, "reason": self.reason, "decision": self.decision}
 
 
 @dataclass
@@ -87,6 +102,73 @@ def build_hook_plans(owner_root: Path, workspace_root: Path) -> tuple[HookPlan, 
     return tuple(plans)
 
 
+def load_install_scope(owner_root: Path) -> tuple[RepoExclusion, ...]:
+    """Read the source-owned list of checkouts that must not carry managed hooks.
+
+    The scope file is required: a missing or malformed file fails the run
+    instead of silently widening the install scope back to every checkout.
+    """
+    scope_path = owner_root / "config" / "git_hooks" / INSTALL_SCOPE_NAME
+    if not scope_path.is_file():
+        raise FileNotFoundError(f"missing Git hook install scope: {scope_path}")
+    payload = json.loads(scope_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or payload.get("schema_version") != INSTALL_SCOPE_SCHEMA:
+        raise ValueError(f"{scope_path}: schema_version must be {INSTALL_SCOPE_SCHEMA!r}")
+    entries = payload.get("excluded_repositories")
+    if not isinstance(entries, list):
+        raise ValueError(f"{scope_path}: excluded_repositories must be a list")
+
+    exclusions: list[RepoExclusion] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(entries):
+        location = f"{scope_path}: excluded_repositories[{index}]"
+        if not isinstance(entry, dict):
+            raise ValueError(f"{location} must be an object")
+        values = {key: entry.get(key) for key in ("repo", "reason", "decision")}
+        for key, value in values.items():
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{location}.{key} must be a non-empty string")
+        repo = values["repo"]
+        if Path(repo).name != repo or repo in {".", ".."}:
+            raise ValueError(f"{location}.repo must be a workspace child directory name")
+        if repo in seen:
+            raise ValueError(f"{location}.repo duplicates {repo!r}")
+        seen.add(repo)
+        exclusions.append(RepoExclusion(repo=repo, reason=values["reason"], decision=values["decision"]))
+    return tuple(exclusions)
+
+
+def partition_excluded_repos(
+    repo_roots: tuple[Path, ...],
+    workspace_root: Path,
+    exclusions: tuple[RepoExclusion, ...],
+) -> tuple[tuple[Path, ...], list[tuple[Path, RepoExclusion]]]:
+    """Split repos into managed and excluded ones.
+
+    A repo is excluded when its directory name matches an exclusion, or when it
+    shares the hooks directory of an excluded workspace checkout (a linked
+    worktree writes into its main checkout's hooks).
+    """
+    by_name = {exclusion.repo: exclusion for exclusion in exclusions}
+    by_hooks_dir: dict[Path, RepoExclusion] = {}
+    for exclusion in exclusions:
+        excluded_root = workspace_root / exclusion.repo
+        if excluded_root.is_dir() and (excluded_root / ".git").exists():
+            by_hooks_dir[resolve_git_hooks_dir(excluded_root).resolve()] = exclusion
+
+    managed: list[Path] = []
+    excluded: list[tuple[Path, RepoExclusion]] = []
+    for repo_root in repo_roots:
+        exclusion = by_name.get(repo_root.name)
+        if exclusion is None and by_hooks_dir:
+            exclusion = by_hooks_dir.get(resolve_git_hooks_dir(repo_root).resolve())
+        if exclusion is None:
+            managed.append(repo_root)
+        else:
+            excluded.append((repo_root, exclusion))
+    return tuple(managed), excluded
+
+
 def discover_workspace_git_repos(workspace_root: Path) -> tuple[Path, ...]:
     if not workspace_root.is_dir():
         raise FileNotFoundError(f"workspace root does not exist: {workspace_root}")
@@ -124,7 +206,12 @@ def workspace_git_hooks_report(
     owner_root = owner_root.resolve()
     workspace_root = workspace_root.resolve()
     hook_plans = build_hook_plans(owner_root, workspace_root)
-    repo_roots = resolve_selected_repos(workspace_root, repo_selections)
+    exclusions = load_install_scope(owner_root)
+    repo_roots, excluded = partition_excluded_repos(
+        resolve_selected_repos(workspace_root, repo_selections),
+        workspace_root,
+        exclusions,
+    )
     operations = _build_operations(repo_roots, hook_plans, force=force)
     blocked = [operation for operation in operations if operation.action == "blocked"]
     writable = [operation for operation in operations if operation.action != "blocked"]
@@ -146,6 +233,14 @@ def workspace_git_hooks_report(
         "blocked": blocked_any,
         "repository_count": len(repo_roots),
         "repositories": [_display_path(repo, workspace_root) for repo in repo_roots],
+        "excluded_repository_count": len(excluded),
+        "excluded_repositories": [
+            {**exclusion.to_summary(), "repo": _display_path(repo, workspace_root)}
+            for repo, exclusion in excluded
+        ],
+        "install_scope": _display_path(
+            owner_root / "config" / "git_hooks" / INSTALL_SCOPE_NAME, owner_root
+        ),
         "managed_hooks": [plan.hook_name for plan in hook_plans],
         "source_templates": [
             _display_path(plan.template_path, owner_root) for plan in hook_plans
@@ -322,6 +417,8 @@ def _format_text_report(report: dict[str, object]) -> str:
         f"repository_count: {report['repository_count']}",
         f"operation_count: {report['operation_count']}",
     ]
+    for exclusion in report["excluded_repositories"]:
+        lines.append(f"excluded: {exclusion['repo']} [{exclusion['decision']}]")
     for operation in report["operations"]:
         lines.append(
             f"{operation['action']}: {operation['repo']} {operation['hook']} "

@@ -287,6 +287,13 @@ installer renders their workspace-root default, preserves local overrides via
 `AOA_CHECKPOINT_WORKSPACE_ROOT` and `AOA_CHECKPOINT_AOA_BIN`, and refuses to
 overwrite unmanaged existing hooks unless `--force` is passed after review.
 
+Checkouts listed in `config/git_hooks/install_scope.json` are outside the
+managed scope, whether discovered or named with `--repo`: the installer neither
+writes, removes, nor checks their hooks, and reports them under
+`excluded_repositories`. `Tree-of-Sophia` is excluded because it carries no
+`aoa-sdk` bindings (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`).
+A missing or malformed scope file fails the run rather than widening the scope.
+
 ## Skill inspection
 
 Use `aoa-sdk` only for passive owner-scoped inspection and exact capability

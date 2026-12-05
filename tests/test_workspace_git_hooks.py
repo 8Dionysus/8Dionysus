@@ -14,10 +14,14 @@ sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from manage_workspace_git_hooks import (  # noqa: E402
     HOOK_MODE,
+    INSTALL_SCOPE_SCHEMA,
     build_hook_plans,
+    load_install_scope,
     render_hook_template,
     workspace_git_hooks_report,
 )
+
+MANAGED_HOOKS = ("pre-merge-commit", "pre-push", "post-commit")
 
 
 def write_text(path: Path, text: str) -> None:
@@ -158,8 +162,143 @@ class WorkspaceGitHooksTests(unittest.TestCase):
             self.assertEqual(len(blocked), 1)
             self.assertEqual(blocked[0]["reason"], "existing_hook_is_not_regular_file")
 
-    def _make_templates(self, owner_root: Path) -> None:
-        for hook_name in ("pre-merge-commit", "pre-push", "post-commit"):
+    def test_source_install_scope_excludes_tree_of_sophia(self) -> None:
+        exclusions = {exclusion.repo: exclusion for exclusion in load_install_scope(REPO_ROOT)}
+
+        self.assertIn("Tree-of-Sophia", exclusions)
+        decision_path = REPO_ROOT / exclusions["Tree-of-Sophia"].decision
+        self.assertTrue(decision_path.is_file(), decision_path)
+        self.assertIn("Tree-of-Sophia", decision_path.read_text(encoding="utf-8"))
+
+    def test_workspace_run_leaves_excluded_repo_without_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_root = Path(temp_dir)
+            owner_root = temp_root / "8Dionysus"
+            workspace_root = temp_root / "workspace"
+            self._make_templates(owner_root, excluded=("Tree-of-Sophia",))
+            managed_repo = workspace_root / "aoa-sdk"
+            excluded_repo = workspace_root / "Tree-of-Sophia"
+            init_repo(managed_repo)
+            init_repo(excluded_repo)
+
+            report = workspace_git_hooks_report(owner_root, workspace_root, execute=True)
+
+            self.assertEqual(report["repositories"], ["aoa-sdk"])
+            self.assertEqual(report["excluded_repository_count"], 1)
+            self.assertEqual(report["excluded_repositories"][0]["repo"], "Tree-of-Sophia")
+            self.assertEqual(report["install_scope"], "config/git_hooks/install_scope.json")
+            self.assertEqual({operation["repo"] for operation in report["operations"]}, {"aoa-sdk"})
+            for hook_name in MANAGED_HOOKS:
+                self.assertTrue((managed_repo / ".git" / "hooks" / hook_name).is_file())
+                self.assertFalse((excluded_repo / ".git" / "hooks" / hook_name).exists())
+
+            check = workspace_git_hooks_report(owner_root, workspace_root)
+            self.assertFalse(check["changed"])
+            self.assertFalse(check["blocked"])
+            self.assertEqual(check["operation_count"], 0)
+
+    def test_explicit_selection_of_excluded_repo_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_root = Path(temp_dir)
+            owner_root = temp_root / "8Dionysus"
+            workspace_root = temp_root / "workspace"
+            self._make_templates(owner_root, excluded=("Tree-of-Sophia",))
+            excluded_repo = workspace_root / "Tree-of-Sophia"
+            init_repo(excluded_repo)
+            unmanaged = excluded_repo / ".git" / "hooks" / "pre-push"
+            unmanaged.write_text("#!/bin/sh\necho custom\n", encoding="utf-8")
+
+            report = workspace_git_hooks_report(
+                owner_root,
+                workspace_root,
+                repo_selections=("Tree-of-Sophia",),
+                execute=True,
+                force=True,
+            )
+
+            self.assertEqual(report["repository_count"], 0)
+            self.assertEqual(report["operations"], [])
+            self.assertFalse(report["changed"])
+            self.assertFalse(report["blocked"])
+            self.assertEqual(report["excluded_repository_count"], 1)
+            self.assertEqual(unmanaged.read_text(encoding="utf-8"), "#!/bin/sh\necho custom\n")
+            self.assertFalse((excluded_repo / ".git" / "hooks" / "post-commit").exists())
+
+    def test_linked_worktree_of_excluded_repo_is_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_root = Path(temp_dir)
+            owner_root = temp_root / "8Dionysus"
+            workspace_root = temp_root / "workspace"
+            self._make_templates(owner_root, excluded=("Tree-of-Sophia",))
+            excluded_repo = workspace_root / "Tree-of-Sophia"
+            init_repo(excluded_repo)
+            git = ["git", "-C", excluded_repo.as_posix()]
+            subprocess.run(
+                [*git, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                 "commit", "-q", "--allow-empty", "-m", "init"],
+                check=True,
+            )
+            worktree = temp_root / "elsewhere" / "tos-review"
+            subprocess.run([*git, "worktree", "add", "-q", "--detach", worktree.as_posix()], check=True)
+
+            report = workspace_git_hooks_report(
+                owner_root,
+                workspace_root,
+                repo_selections=(worktree.as_posix(),),
+                execute=True,
+            )
+
+            self.assertEqual(report["repository_count"], 0)
+            self.assertEqual(report["excluded_repositories"][0]["repo"], worktree.resolve().as_posix())
+            for hook_name in MANAGED_HOOKS:
+                self.assertFalse((excluded_repo / ".git" / "hooks" / hook_name).exists())
+
+    def test_missing_install_scope_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_root = Path(temp_dir)
+            owner_root = temp_root / "8Dionysus"
+            workspace_root = temp_root / "workspace"
+            self._make_templates(owner_root)
+            (owner_root / "config" / "git_hooks" / "install_scope.json").unlink()
+            init_repo(workspace_root / "Tree-of-Sophia")
+
+            with self.assertRaises(FileNotFoundError):
+                workspace_git_hooks_report(owner_root, workspace_root, execute=True)
+
+            self.assertFalse((workspace_root / "Tree-of-Sophia" / ".git" / "hooks" / "pre-push").exists())
+
+    def test_install_scope_rejects_path_like_or_duplicate_repos(self) -> None:
+        cases = (
+            [{"repo": "nested/Tree-of-Sophia", "reason": "r", "decision": "d"}],
+            [
+                {"repo": "Tree-of-Sophia", "reason": "r", "decision": "d"},
+                {"repo": "Tree-of-Sophia", "reason": "r", "decision": "d"},
+            ],
+            [{"repo": "Tree-of-Sophia", "reason": "", "decision": "d"}],
+        )
+        for entries in cases:
+            with self.subTest(entries=entries), tempfile.TemporaryDirectory() as temp_dir:
+                owner_root = Path(temp_dir) / "8Dionysus"
+                self._write_scope(owner_root, entries)
+
+                with self.assertRaises(ValueError):
+                    load_install_scope(owner_root)
+
+    def _write_scope(self, owner_root: Path, entries: list[dict[str, str]]) -> None:
+        write_text(
+            owner_root / "config" / "git_hooks" / "install_scope.json",
+            json.dumps({"schema_version": INSTALL_SCOPE_SCHEMA, "excluded_repositories": entries}),
+        )
+
+    def _make_templates(self, owner_root: Path, *, excluded: tuple[str, ...] = ()) -> None:
+        self._write_scope(
+            owner_root,
+            [
+                {"repo": repo, "reason": "test exclusion", "decision": "docs/decisions/test.md"}
+                for repo in excluded
+            ],
+        )
+        for hook_name in MANAGED_HOOKS:
             write_text(
                 owner_root / "config" / "git_hooks" / f"{hook_name}.sh",
                 (

@@ -82,6 +82,7 @@
 ## git hooks
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## GitHub automation
 
@@ -218,6 +219,7 @@
 ## repo-local automation
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## repository lifecycle
 

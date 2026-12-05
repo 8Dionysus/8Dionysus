@@ -100,6 +100,7 @@
 ## .git/hooks
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## .github/workflows/update-github-stats.yml
 
@@ -150,6 +151,7 @@
 ## config/git_hooks
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## config/github_required_check_contracts.json
 
@@ -276,6 +278,7 @@
 ## scripts/manage_workspace_git_hooks.py
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## scripts/project_workspace_root.py
 

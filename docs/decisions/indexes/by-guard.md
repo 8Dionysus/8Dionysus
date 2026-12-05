@@ -118,6 +118,10 @@
 
 - [8DION-D-0021 - Gate Projection on Current Owner Source](../8DION-D-0021-gate-projection-on-current-owner-source.md) (`docs/decisions/8DION-D-0021-gate-projection-on-current-owner-source.md`)
 
+## fail-closed scope
+
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
+
 ## false-positive prevention
 
 - [8DION-D-0034 - Treat the Conventional AGENTS Validator as Inventory](../8DION-D-0034-treat-conventional-agents-validator-as-inventory.md) (`docs/decisions/8DION-D-0034-treat-conventional-agents-validator-as-inventory.md`)
@@ -231,6 +235,7 @@
 - [8DION-D-0019 - Deploy-Composed Codex Paths Stay Outside Generic Projection](../8DION-D-0019-deploy-composed-codex-paths.md) (`docs/decisions/8DION-D-0019-deploy-composed-codex-paths.md`)
 - [8DION-D-0026 - Project the Tree of Sophia Runtime Wrapper Without Default Registration](../8DION-D-0026-project-tos-runtime-wrapper-without-default-registration.md) (`docs/decisions/8DION-D-0026-project-tos-runtime-wrapper-without-default-registration.md`)
 - [8DION-D-0034 - Treat the Conventional AGENTS Validator as Inventory](../8DION-D-0034-treat-conventional-agents-validator-as-inventory.md) (`docs/decisions/8DION-D-0034-treat-conventional-agents-validator-as-inventory.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## owner coverage
 
@@ -389,6 +394,7 @@
 ## source-owned templates
 
 - [8DION-D-0003 - Source-Owned Repo Git Hooks](../8DION-D-0003-source-owned-repo-git-hooks.md) (`docs/decisions/8DION-D-0003-source-owned-repo-git-hooks.md`)
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)
 
 ## source-return boundary
 

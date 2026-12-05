@@ -1,0 +1,10 @@
+{
+  "schema_version": "aoa-workspace-git-hooks-install-scope-v1",
+  "excluded_repositories": [
+    {
+      "repo": "Tree-of-Sophia",
+      "reason": "Owner decision of 2026-12-04: Tree-of-Sophia carries no aoa-sdk bindings, so the aoa-sdk checkpoint hooks are neither installed nor checked there.",
+      "decision": "docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md"
+    }
+  ]
+}

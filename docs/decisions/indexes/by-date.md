@@ -97,3 +97,7 @@
 ## 2026-09-05
 
 - [8DION-D-0036 - Retire Unused Profile Outputs and Producer](../8DION-D-0036-retire-unused-profile-outputs.md) (`docs/decisions/8DION-D-0036-retire-unused-profile-outputs.md`)
+
+## 2026-12-04
+
+- [8DION-D-0037 - Exclude Tree-of-Sophia from Checkpoint Hooks](../8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md) (`docs/decisions/8DION-D-0037-exclude-tree-of-sophia-from-checkpoint-hooks.md`)

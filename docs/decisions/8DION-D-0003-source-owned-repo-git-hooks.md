@@ -8,7 +8,7 @@
 - Route anchors: config/git_hooks, scripts/manage_workspace_git_hooks.py, .git/hooks
 - Owner lanes: 8Dionysus, workspace checkouts
 - Guard families: source-owned templates, unmanaged-hook safety, root move repair
-- Posture: accepted
+- Posture: accepted; installer scope narrowed by 8DION-D-0037
 
 ## Status
 
@@ -43,3 +43,7 @@ local state.
 checkout's `.git/hooks/` remains local runtime state. Future root moves can be
 checked with `--check` and repaired with `--execute` instead of hand-patching
 private Git metadata.
+
+`8DION-D-0037` narrows only the discovery clause of this decision: checkouts
+listed in `config/git_hooks/install_scope.json`, starting with
+`Tree-of-Sophia`, are outside the managed hook scope.

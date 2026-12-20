@@ -68,15 +68,24 @@ An orientation map, grouped by the pressure each surface owns.
 
 ## [Start where your question begins](docs/START_HERE.md)
 
-## Stack
+## What we build
 
-- **Systems**: Fedora, Windows 11, WSL2, rootless Podman
-- **Languages**: Python, Bash, JavaScript, PowerShell
-- **Apps and orchestration**: FastAPI, Streamlit, LiteLLM, LangChain, LangGraph, n8n
-- **Inference and serving**: Ollama, llama.cpp, OpenVINO / OVMS
-- **Data and memory**: Postgres, Redis, Neo4j, Qdrant
-- **Observability**: Grafana, Prometheus, Alertmanager
-- **Build workflow**: ChatGPT, Codex, GitHub
+*One human, multiple AI agents, a growing body of work.*
+
+| Domain | Stack | Selected work |
+| --- | --- | --- |
+| **Backend** | Rust · Python · FastAPI · PostgreSQL | [Knowledge engine](https://github.com/8Dionysus/Tree-of-Sophia/tree/main/rust/crates/tos-access) · [Editing API](https://github.com/8Dionysus/aoa-editing) |
+| **Frontend** | TypeScript · WebAssembly · Vite | [Interactive map of Zarathustra](https://treeofsophia.com/zarathustra/) |
+| **Web** | HTML · CSS · JavaScript · Cloudflare Workers | [11 business website demos](https://maister.work/#biz-templates) |
+| **Mobile** | Kotlin · Jetpack Compose · Room | [Time Tracker](https://github.com/8Dionysus/not-ai-time-tracker) · [Offline reader](https://github.com/8Dionysus/Tree-of-Sophia/tree/main/access/android) |
+| **AI & Agents** | Python · MCP · llama.cpp · OpenVINO | [Agent SDK](https://github.com/8Dionysus/aoa-sdk) · [Session memory](https://github.com/8Dionysus/aoa-session-memory) |
+| **Data & Knowledge** | SQLite · Neo4j · Qdrant · Redis | [Knowledge graphs](https://github.com/8Dionysus/aoa-kag) · [Search](https://github.com/8Dionysus/abyss-stack/blob/main/docs/runtime/ARCHITECTURE.md#1-storage-layer) |
+| **Infrastructure** | Linux · Podman · systemd · Bash | [Abyss Stack](https://github.com/8Dionysus/abyss-stack) |
+| **Graphics & Simulation** | C++ · Cairo · WebGL 2 · GLSL | [Kinetic sculpture and a dive into Jupiter](docs/PORTFOLIO.md#graphics-and-simulation) |
+| **Audio & Video** | Python · FFmpeg · OpenCV · SciPy | [Video editor](https://github.com/8Dionysus/aoa-editing) · [Sound isolation](docs/PORTFOLIO.md#audio-and-video) |
+| **Research** | Julia · Rust · Python | [Who says *Wiederkunft*?](https://github.com/8Dionysus/Tree-of-Sophia/blob/main/polyglot-modules/julia/research/NOTES.md#a-word-can-preserve-the-mode-of-speech-and-lose-the-speaker) |
+
+[Explore the work and its evidence](docs/PORTFOLIO.md)
 
 <p align="center">
   <img src="profile/aoa_operating_principles_tablet.svg" alt="Operating principles: Source boundaries stay visible. Review precedes automation. Provenance survives synthesis. Repetition becomes durable technique. Layers specialize; vocabulary holds. Humans can read what agents can use." width="430">

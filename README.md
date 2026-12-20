@@ -6,11 +6,11 @@ I build source-first knowledge systems and local-first agent architectures that 
 
 This repository is the public entry point to that ecosystem. It is a map for humans and agents, not a substitute for the source-owned repositories that govern the actual charters, workflows, and guarantees.
 
-## The arc
-
-Bounded agents are the first discipline: explicit limits, reviewable workflows, source-owned surfaces, and operational clarity.
-
-The longer arc is toward self-agents: agents with continuity, memory, reflective revision, and the ability to reshape tactics without severing provenance, legibility, or human judgment.
+<!--
+  Keep the source positions of the public profile links below stable.
+  KAG records their line-level anchors.
+  This comment is not displayed on the profile.
+-->
 
 ## Two long-horizon directions
 
@@ -22,8 +22,8 @@ The longer arc is toward self-agents: agents with continuity, memory, reflective
 <p align="center">
   <img src="profile/abyss_os_papyrus_tree_v15.svg" alt="AbyssOS papyrus reciprocal ecosystem tree showing Tree of Sophia, Agents of Abyss, AoA repositories, products, runtime, and public entry." width="100%">
 </p>
-
-### Repository map
+<a name="repository-map"></a>
+<details><summary><strong>Repository map</strong></summary>
 
 An orientation map, grouped by the pressure each surface owns.
 
@@ -65,9 +65,9 @@ An orientation map, grouped by the pressure each surface owns.
 
 - **[Dionysus](https://github.com/8Dionysus/Dionysus)** — open protocols and schemas for evidence-linked, human-reviewed portraits built through interviews over time.
 - **[8Dionysus](https://github.com/8Dionysus/8Dionysus)** — public profile, ecosystem route map, profile-level statistics, and workspace-delivery diagnosis.
+</details>
 
 ## [Start where your question begins](docs/START_HERE.md)
-
 ## What we build
 
 *One human, multiple AI agents, a growing body of work.*
